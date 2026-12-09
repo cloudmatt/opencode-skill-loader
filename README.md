@@ -30,7 +30,7 @@ opencode plugin add git+ssh://git@github.com/cloudmatt/opencode-skill-loader.git
 
 Pin a tag rather than `main`, so the plugin does not change under a coworker without a deliberate bump. This writes the plugin to your global config, which is what makes it available in every project.
 
-Until the repository is public, use a local checkout instead:
+Until the git install settles, a local checkout works too:
 
 ```json
 {
@@ -39,7 +39,7 @@ Until the repository is public, use a local checkout instead:
 }
 ```
 
-The local path is what runs today. The git install has not been tried against a real OpenCode yet, so report it if it misbehaves.
+The local path is what has been tested. The git install has not been run against a real OpenCode yet, so report it if it misbehaves.
 
 ### 2. Add a manifest, globally or per repo
 
@@ -120,65 +120,25 @@ test/               node:test suites
 
 ## Limits
 
-Known gaps, in rough order of how much they matter:
+Known gaps, worst first.
+
+Upstream:
 
 - The pinned `skills` package depends on `tar@7`, and `npm audit` reports open high-severity advisories against `tar` up to 8.0.1, mostly archive-extraction escapes. `tar@8` fixes them but is outside that package's supported range, so it needs an override upstream has not tested.
 - The installer checks symlinks inside a skill but not in directories above it, so a fetched repository can point a skill folder at content outside the verified commit. Only pin sources you trust.
+
+Installer behaviour:
+
 - No cross-process lock. Two OpenCode instances can write the same skill directory at once.
-- A skill rejected after install is not removed, and deleting a manifest entry does not uninstall anything.
+- A skill rejected after install stays on disk, and deleting a manifest entry does not uninstall anything.
 - Worktree sessions read and write the canonical checkout, not the worktree.
-- Tags and branches are not supported; only full commit SHAs are accepted. `~` paths are rejected.
 - Fetching happens during plugin setup, so a slow or offline source delays startup. There is no background refresh.
+
+Scope:
+
+- Tags and branches are not supported; only full commit SHAs are accepted. `~` paths are rejected.
 - Private repositories are untested.
 
 ## Releasing
 
-Merging to `main` is the release. There is nothing to type.
-
-`.github/workflows/release.yml` runs the tests, then `semantic-release` reads the commits since the last tag, picks the next version, writes it into `package.json`, commits that bump, tags the commit, and opens a GitHub Release with generated notes. The first release is `1.0.0`; after that, nobody types a version number.
-
-The bump commit goes back to `main`, which a protected branch will refuse unless the pusher is allowed through. The workflow pushes as a GitHub App rather than the built-in token, because a ruleset can name an app as a bypass actor and cannot name the built-in token. The app token is minted per run and revoked afterwards, so there is no long-lived credential.
-
-Only two commit types release, plus any breaking change. Everything else lands on `main` without touching the version:
-
-| Commit | Version |
-| --- | --- |
-| `feat: ...` | minor |
-| `fix: ...` | patch |
-| `perf: ...` | patch |
-| `feat!: ...`, or a `BREAKING CHANGE:` footer | major |
-| `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `style:`, `build:`, `revert:` | no release |
-
-So a README edit, a workflow tweak, or a test-only change ships nothing. The rules are listed explicitly in the `commit-analyzer` config rather than inherited from a preset, so a commit type nobody thought about is a no-op instead of a surprise release. Filtering is by commit type, not by which files changed: a commit that touches only docs still releases if you label it `feat:`.
-
-With squash merges the commit message is the PR title, so the title carries the prefix. A PR titled `Update the parser` releases nothing.
-
-Set the app up once, before the first `feat:` merge:
-
-1. Personal settings → Developer settings → GitHub Apps → New GitHub App. No webhook, no callback URL.
-2. Repository permissions: Contents read and write, Metadata read. Nothing else.
-3. Install it on this repository only.
-4. Add the app as a bypass actor on the ruleset that protects `main`.
-5. Save the app's client ID as a repository variable named `RELEASE_APP_CLIENT_ID`, and a generated private key as a repository secret named `RELEASE_APP_PRIVATE_KEY`.
-
-Leave Settings → Actions → General → Workflow permissions at the restricted default. The job token stays read-only; only the app token can write.
-
-Also protect `v*` tags against updates and deletion under Settings → Rules. A tag that can move is not a pin.
-
-The tag is what consumers pin, and a commit works too:
-
-```sh
-opencode plugin add git+ssh://git@github.com/cloudmatt/opencode-skill-loader.git#v1.0.0
-opencode plugin add git+ssh://git@github.com/cloudmatt/opencode-skill-loader.git#<commit>
-```
-
-`package.json` stays `"private": true`, so an accidental `npm publish` still fails.
-
-## Before publishing
-
-- `git init` and make the first commit using a Conventional Commit message, or the first release will not run. This checkout has no history yet.
-- Pick a license. None is declared.
-- Add a ruleset for `v*` tags that blocks updates and deletion.
-- Run the git install once against the hosted repository and remove the "has not been tried" note.
-- Confirm the install honours the ref: add `#v1.0.0`, check `opencode plugin list` shows that version, then change it and check again. If refs are ignored, the pin in the install command is decorative and needs another mechanism.
-
+Merging to `main` is the release; the version comes from the commit type. The pipeline, the commit matrix, and the app setup are in [docs/RELEASE.md](docs/RELEASE.md).
