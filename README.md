@@ -28,9 +28,9 @@ Node.js 22.20 or later.
 opencode plugin add git+ssh://git@github.com/cloudmatt/opencode-skill-loader.git#v1.0.0
 ```
 
-Pin a tag rather than `main`, so the plugin does not change under a coworker without a deliberate bump. This writes the plugin to your global config, which is what makes it available in every project.
+Pin a tag rather than `main`, so the plugin does not change under a coworker without a deliberate bump. This writes the plugin to your global config, which is what makes it available in every project. OpenCode resolves the tag, caches the package under `~/.cache/opencode/npm`, and installs the plugin's dependencies, so there is no separate `npm install` step and no checkout to manage.
 
-Until the git install settles, a local checkout works too:
+For development, point at a working copy instead:
 
 ```json
 {
@@ -38,8 +38,6 @@ Until the git install settles, a local checkout works too:
   "plugins": ["/absolute/path/to/opencode-skill-loader"]
 }
 ```
-
-The local path is what has been tested. The git install has not been run against a real OpenCode yet, so report it if it misbehaves.
 
 ### 2. Add a manifest, globally or per repo
 
