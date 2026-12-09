@@ -63,8 +63,11 @@ export async function readManifest(file, scope) {
     }
     if (/^[a-z][a-z0-9+.-]*:\/\/[^\s"'<>]+$/i.test(source)) {
       const url = new URL(source);
-      if (url.protocol === "http:" || url.protocol === "git+http:") {
-        throw new Error(`${file}: use an authenticated HTTPS or SSH source instead of plaintext HTTP`);
+      if (["http:", "git+http:", "git:"].includes(url.protocol)) {
+        const scheme = url.protocol === "git:" ? "git://" : "HTTP";
+        throw new Error(
+          `${file}: use an authenticated HTTPS or SSH source instead of plaintext ${scheme}`,
+        );
       }
       const userinfoAllowed = !["https:", "git+https:"].includes(url.protocol);
       if (!userinfoAllowed && (url.username || url.password)) {

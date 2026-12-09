@@ -94,7 +94,7 @@ The plugin enforces these before it writes anything:
 
 - Remote sources must pin a full commit SHA. The resolved commit is checked against the pin before install, so the files match the commit you declared.
 - Wildcard selections (`"*"`) are rejected. So are source names with leading or trailing whitespace.
-- Plaintext `http` and `git+http` sources are rejected, and credentials embedded in a URL are refused.
+- Plaintext `http`, `git+http`, and `git://` sources are rejected, and credentials embedded in a URL are refused.
 - An install destination that is a symlink, is not a directory, or resolves outside the project is refused.
 - An existing skill from a different source, or one with untracked local edits, is refused rather than overwritten.
 - Console output redacts URL credentials, query strings, fragments, and terminal control characters.
@@ -128,7 +128,6 @@ Known gaps, in rough order of how much they matter:
 - A skill rejected after install is not removed, and deleting a manifest entry does not uninstall anything.
 - Worktree sessions read and write the canonical checkout, not the worktree.
 - Tags and branches are not supported; only full commit SHAs are accepted. `~` paths are rejected.
-- `git://` sources are not rejected, only `http` and `git+http`. A pinned `git://` URL still travels unencrypted.
 - Fetching happens during plugin setup, so a slow or offline source delays startup. There is no background refresh.
 - Private repositories are untested.
 
