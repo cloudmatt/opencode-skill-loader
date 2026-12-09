@@ -1,6 +1,6 @@
 {
   "name": "opencode-skill-loader",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Load OpenCode skills from layered global and project manifests",
   "repository": {
