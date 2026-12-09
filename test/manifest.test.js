@@ -87,6 +87,12 @@ test("rejects plaintext HTTP before fetching", async (t) => {
   await assert.rejects(readManifest(file, "project"), /plaintext HTTP/);
 });
 
+test("rejects plaintext git:// before fetching", async (t) => {
+  const sha = "1683f50e94c9fd489191f73d7c8f7e2bd871bd0c";
+  const file = await manifestFile(t, `{"git://example.invalid/skills.git@${sha}": ["review"]}`);
+  await assert.rejects(readManifest(file, "project"), /plaintext git:\/\//);
+});
+
 test("deduplicates identical global and project selections", () => {
   const result = mergeDeclarations([
     { source: "acme/skills", skills: ["review", "write"], scope: "global", cwd: "/global" },
